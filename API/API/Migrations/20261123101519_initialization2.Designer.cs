@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace API.Migrations
 {
     [DbContext(typeof(HousingDbContext))]
-    [Migration("20261122224610_AddOwner")]
-    partial class AddOwner
+    [Migration("20261123101519_initialization2")]
+    partial class initialization2
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -249,10 +249,10 @@ namespace API.Migrations
                     b.Property<int>("HouseId")
                         .HasColumnType("int");
 
-                    b.Property<int>("Roomnumber")
+                    b.Property<int?>("Roomnumber")
                         .HasColumnType("int");
 
-                    b.Property<int>("SquareMeter")
+                    b.Property<int?>("SquareMeter")
                         .HasColumnType("int");
 
                     b.Property<int?>("StudentId")
@@ -298,15 +298,15 @@ namespace API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DateOfBirth")
+                    b.Property<DateTime?>("DateOfBirth")
                         .HasColumnType("datetime(6)");
 
                     b.Property<string>("Email")
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<DateTime>("EndDate")
-                        .HasColumnType("datetime(6)");
+                    b.Property<int>("EndYear")
+                        .HasColumnType("int");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -317,7 +317,6 @@ namespace API.Migrations
                         .HasColumnType("longtext");
 
                     b.Property<string>("Nationality")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<string>("PasswordHash")
@@ -328,8 +327,8 @@ namespace API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<DateTime>("StartDate")
-                        .HasColumnType("datetime(6)");
+                    b.Property<int>("StartYear")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 

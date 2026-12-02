@@ -17,10 +17,36 @@ namespace API.API.PL.Controllers
             _service = service;
         }
 
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetById(int id)
+        {
+            return Ok(await _service.GetById(id));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetAll()
+        {
+            return Ok(await _service.GetAll());
+        }
+
         [HttpPost]
-        public async Task<IActionResult> Create(CreateBillDto bill)
+        public async Task<IActionResult> Create([FromBody] CreateBillDto bill)
         {
             await _service.Create(bill);
+            return Ok();
+        }
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> Update(GetBillDto bill)
+        {
+            await _service.Update(bill);
+            return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            await _service.Delete(id);
             return Ok();
         }
     }
