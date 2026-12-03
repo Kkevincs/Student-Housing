@@ -77,3 +77,12 @@ else if(hue === "error"){
     message.textContent = `Error in connection.`;
     message.hidden = false;
 }
+
+const connectButton = document.getElementById("connect-hue");
+
+connectButton.addEventListener("click", async () => {
+
+    const hueAddress = await GetHueAddress();
+
+    location.href = hueAddress;
+});

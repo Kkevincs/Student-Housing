@@ -487,6 +487,8 @@ html.dark .site-header { box-shadow: 0 1px 0 #2a2938; }
 
 /* skewed buttons + hard shadows need a bit more air */
 .actions { gap: 18px; align-items: center; }
+/* buttons one below the other, lined up on the right (smart devices page head) */
+.actions--column { flex-direction: column; align-items: flex-end; gap: 14px; }
 .btn-pair { gap: 12px; }
 
 .grid-2,

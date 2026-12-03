@@ -147,6 +147,12 @@ async function GetAllTemperatures() {
     return result;
 }
 
+async function GetHueAddress() {
+    const response = await apiFetch("/HueAuth/connect");
+    const result = await response.json();
+    return result.url;
+}
+
 //House
 async function GetAllHouse() {
     const response = await apiFetch("/House");
