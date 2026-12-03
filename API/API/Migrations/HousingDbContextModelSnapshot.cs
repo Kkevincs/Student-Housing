@@ -120,6 +120,32 @@ namespace API.Migrations
                     b.ToTable("Owners");
                 });
 
+            modelBuilder.Entity("API.API.DAL.Models.Trash", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("DaysTillDate")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int?>("TotalThisYear")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Trash");
+                });
+
             modelBuilder.Entity("API.Repository.Models.Assignment", b =>
                 {
                     b.Property<int>("Id")

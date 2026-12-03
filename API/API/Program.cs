@@ -1,15 +1,17 @@
 ﻿
 using API.API.BLL;
+using API.API.BLL.Interfaces;
 using API.API.BLL.Services;
+using API.API.DAL.Interfaces;
 using API.API.DAL.Repositories;
 using API.Repository;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.JSInterop.Infrastructure;
 using Microsoft.OpenApi;
 using Microsoft.OpenApi.Models;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
 namespace API
@@ -50,6 +52,8 @@ namespace API
             builder.Services.AddScoped<OwnerRepository>();
             builder.Services.AddScoped<OwnerService>();
             builder.Services.AddScoped<AddRoomsAndStudentsFromCsv>();
+            builder.Services.AddScoped<TrashRepository>();
+            builder.Services.AddScoped<TrashService>();
 
             builder.Services.AddScoped<TemperatureService>();
 

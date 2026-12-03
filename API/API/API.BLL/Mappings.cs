@@ -58,6 +58,11 @@ namespace API.API.BLL
 
             CreateMap<RegisterOwnerDto, Owner>();
 
+            CreateMap<GetTrashDto, Trash>();
+            CreateMap<Trash, GetTrashDto>();
+            CreateMap<CreateTrashDto, Trash>();
+            CreateMap<Trash, CreateTrashDto>();
+
 
         }
 
