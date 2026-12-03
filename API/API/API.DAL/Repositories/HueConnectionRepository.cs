@@ -12,14 +12,14 @@ namespace API.API.DAL.Repositories
         {
             _housingDbContext = housingDbContext;
         }
-        public async Task<HueConnection?> GetConnectionHouseIdAsync(HueConnection hueConnection)
+        public async Task<HueConnection?> GetConnectionHouseIdAsync(int houseId)
         {
-            return await _housingDbContext.HueConnections.FirstOrDefaultAsync(h => h.HouseId == hueConnection.HouseId);
+            return await _housingDbContext.HueConnections.FirstOrDefaultAsync(h => h.HouseId == houseId);
         }
 
         public async Task SaveConnectionAsync(HueConnection hueConnection)
         {
-            var existing = await GetConnectionHouseIdAsync(hueConnection);
+            var existing = await GetConnectionHouseIdAsync(hueConnection.HouseId);
 
             if (existing == null)
                 _housingDbContext.HueConnections.Add(hueConnection);
