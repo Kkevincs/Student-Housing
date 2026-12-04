@@ -3,8 +3,9 @@ using API.API.BLL.DTOs;
 using API.API.DAL.Models;
 using API.API.DAL.Repositories;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
+using System.Security.Claims;   
 
 namespace API.API.PL.Controllers
 {
@@ -15,13 +16,15 @@ namespace API.API.PL.Controllers
         private readonly HueAuthClient _hueAuthClient;
         private readonly HueConnectionRepository _hueConnectionRepository;
         private readonly RoomRepository _roomRepository;
+        private readonly IDataProtector _houseProtector;
 
 
-        public HueAuthController (HueAuthClient hueAuthClient, HueConnectionRepository hueConnectionRepository, RoomRepository roomRepository)
+        public HueAuthController (HueAuthClient hueAuthClient, HueConnectionRepository hueConnectionRepository, RoomRepository roomRepository, IDataProtectionProvider dataProtectionProvider)
         {
             _hueAuthClient = hueAuthClient;
             _hueConnectionRepository = hueConnectionRepository;
             _roomRepository = roomRepository;
+            _houseProtector = dataProtectionProvider.CreateProtector("HueHouse");
         }
 
         [HttpGet("connect")]
@@ -48,7 +51,7 @@ namespace API.API.PL.Controllers
                 Expires = DateTimeOffset.Now.AddMinutes(10)   
             });
 
-            Response.Cookies.Append("hue_house", houseId.ToString(), new CookieOptions
+            Response.Cookies.Append("hue_house", _houseProtector.Protect(houseId.ToString()), new CookieOptions
             {
                 HttpOnly = true,
                 Secure = true,
@@ -85,10 +88,11 @@ namespace API.API.PL.Controllers
             Response.Cookies.Delete("hue_state");
             Response.Cookies.Delete("hue_house");
 
+            int houseId = int.Parse(_houseProtector.Unprotect(savedHouseId));
+
             var hueToken = await _hueAuthClient.ExchangeCodeAsync(code);
             var appKey = await _hueAuthClient.AppKeyAsync(hueToken.AccessToken);
 
-            int houseId = int.Parse(savedHouseId);
 
             var connection = new HueConnection
             {
