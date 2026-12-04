@@ -1,5 +1,6 @@
 ﻿using API.API.BLL;
 using API.API.BLL.DTOs;
+using API.API.BLL.Services;
 using API.API.DAL.Models;
 using API.API.DAL.Repositories;
 using Microsoft.AspNetCore.Authorization;
@@ -17,14 +18,16 @@ namespace API.API.PL.Controllers
         private readonly HueConnectionRepository _hueConnectionRepository;
         private readonly RoomRepository _roomRepository;
         private readonly IDataProtector _houseProtector;
+        private readonly HueConnectionService _hueConnectionService;
 
 
-        public HueAuthController (HueAuthClient hueAuthClient, HueConnectionRepository hueConnectionRepository, RoomRepository roomRepository, IDataProtectionProvider dataProtectionProvider)
+        public HueAuthController (HueAuthClient hueAuthClient, HueConnectionRepository hueConnectionRepository, RoomRepository roomRepository, IDataProtectionProvider dataProtectionProvider, HueConnectionService hueConnectionService)
         {
             _hueAuthClient = hueAuthClient;
             _hueConnectionRepository = hueConnectionRepository;
             _roomRepository = roomRepository;
             _houseProtector = dataProtectionProvider.CreateProtector("HueHouse");
+            _hueConnectionService = hueConnectionService;
         }
 
         [HttpGet("connect")]
@@ -107,6 +110,15 @@ namespace API.API.PL.Controllers
 
             return Redirect("/smart_devices.html?hue=connected");
 
+        }
+
+        [HttpGet("status")]
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> GetHueStatus()
+        {
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var connection = await _hueConnectionService.GetForStudentAsync(studentId);
+            return Ok(new { connected = connection != null });
         }
     }
 }

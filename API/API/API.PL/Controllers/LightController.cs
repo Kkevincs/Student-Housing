@@ -1,4 +1,5 @@
 ﻿using API.API.BLL;
+using API.API.BLL.DTOs;
 using API.API.BLL.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -49,6 +50,25 @@ namespace API.API.PL.Controllers
 
             bool accepted = await _client.SwitchLightAsync(connection, id, wantedState);
             if(accepted)
+                return Ok();
+            else
+                return StatusCode(502);
+        }
+
+        [HttpPut("{id}/color")]
+        public async Task<IActionResult> SwitchLight(string id, [FromBody] SetLightColorDto color)
+        {
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+
+            var connection = await _hueConnectionService.GetForStudentAsync(studentId);
+
+            if (connection == null)
+            {
+                return NotFound("Hue is not connected for this house.");
+            }   
+
+            bool accepted = await _client.SetLightColorAsync(connection, id, color);
+            if (accepted)
                 return Ok();
             else
                 return StatusCode(502);

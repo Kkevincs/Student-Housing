@@ -839,6 +839,9 @@ textarea.input { min-height: 90px; }
 
 .table a.row-link { color: var(--ink); font-weight: 800; }
 .table a.row-link:hover { color: var(--ptext); }
+/* light names on the smart devices page: plain text, underline only on hover */
+#common-lights a.row-link { color: var(--ink); text-decoration: none; }
+#common-lights a.row-link:hover { color: var(--ptext); text-decoration: underline; }
 
 
 /* == 15. Pills (status chips) ============================================= */

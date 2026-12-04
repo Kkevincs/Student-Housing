@@ -142,6 +142,15 @@ async function SwitchLight(id, status) {
     return response.ok;
 }
 
+async function SetLightColor(id, color) {
+    const response = await apiFetch(`/Light/${id}/color`, {
+        method: "PUT",
+        body: JSON.stringify(color)
+    });
+
+    return response.ok;
+}
+
 async function GetAllTemperatures() {
     const response = await apiFetch("/Temperature");
     if(!response.ok)
@@ -154,6 +163,12 @@ async function GetHueAddress() {
     const response = await apiFetch("/HueAuth/connect");
     const result = await response.json();
     return result.url;
+}
+
+async function GetHueStatus() {
+    const response = await apiFetch("/HueAuth/status");
+    const result = await response.json();
+    return result.connected;
 }
 
 //House

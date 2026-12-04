@@ -61,5 +61,35 @@ namespace API.API.BLL
             return answer.Data;
         }
 
+        public async Task<bool> SetLightColorAsync(HueConnection connection, string id, SetLightColorDto color)
+        {
+            var brightness = color.Brightness / 254.0 * 100;
+            var request = CreateRequest(HttpMethod.Put, $"light/{id}", connection);
+
+            if (color.ColorTemperature != null)
+            {
+                request.Content = JsonContent.Create(new
+                {
+                    on = new { on = color.On },
+                    dimming = new { brightness = brightness },
+                    color_temperature = new { mirek = color.ColorTemperature }
+                });
+            }
+            else
+            {
+                request.Content = JsonContent.Create(new
+                {
+                    on = new { on = color.On },
+                    dimming = new { brightness = brightness },
+                    color = new { xy = new { x = color.ColorX, y = color.ColorY } }
+                });
+            }
+
+            var response = await _HttpClient.SendAsync(request);
+
+            return response.IsSuccessStatusCode;
+
+        }
+
     }
 }
