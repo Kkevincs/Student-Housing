@@ -59,6 +59,7 @@ namespace API.API.PL.Controllers
             return Ok(new { url = url });
         }
         [HttpGet("callback")]
+        [AllowAnonymous]
         public async Task<IActionResult> CallbackHue(string? code, string? state, string? error)
         {
             if (error != null)
