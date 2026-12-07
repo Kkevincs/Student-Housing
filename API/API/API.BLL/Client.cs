@@ -49,6 +49,10 @@ namespace API.API.BLL
         {
             var request = CreateRequest(HttpMethod.Get, "temperature", connection);
             var response = await _HttpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new List<HueTemperatureItem>();
+            }
             var answer = await response.Content.ReadFromJsonAsync<HueTemperatureAnswer>();
             return answer.Data; 
         }
@@ -57,6 +61,10 @@ namespace API.API.BLL
         {
             var request = CreateRequest(HttpMethod.Get, "device", connection);
             var response = await _HttpClient.SendAsync(request);
+            if (!response.IsSuccessStatusCode)
+            {
+                return new List<HueDeviceItem>();
+            }
             var answer = await response.Content.ReadFromJsonAsync<HueDeviceAnswer>();
             return answer.Data;
         }

@@ -94,8 +94,15 @@ namespace API.API.PL.Controllers
             int houseId = int.Parse(_houseProtector.Unprotect(savedHouseId));
 
             var hueToken = await _hueAuthClient.ExchangeCodeAsync(code);
+            if (hueToken == null)
+            {
+                return Redirect("/smart_devices.html?hue=error");
+            }
             var appKey = await _hueAuthClient.AppKeyAsync(hueToken.AccessToken);
-
+            if (appKey == null)
+            {
+                return Redirect("/smart_devices.html?hue=error");
+            }
 
             var connection = new HueConnection
             {

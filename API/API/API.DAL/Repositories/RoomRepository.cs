@@ -53,5 +53,11 @@ namespace API.API.DAL.Repositories
             var roomMatching =  await _housingDbContext.Rooms.FirstOrDefaultAsync(s => s.StudentId == studentId);
             return roomMatching.HouseId;
         }
+
+        // The room a student lives in, or null when they have none
+        public async Task<Room?> GetByStudentIdAsync(int studentId)
+        {
+            return await _housingDbContext.Rooms.FirstOrDefaultAsync(r => r.StudentId == studentId);
+        }
     }
 }

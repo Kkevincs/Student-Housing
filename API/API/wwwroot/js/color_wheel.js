@@ -1,4 +1,4 @@
-/* Light colour page (light_color.html): colour wheel OR rainbow sliders (whichever the page has), no network code.
+/* Light color page (light_color.html): color wheel OR rainbow sliders (whichever the page has), no network code.
    Hook: document.addEventListener('hue-change', e => e.detail) gives
    { lightId, on, hue 0-65535, sat 0-254, bri 1-254, xy [x,y], ct mireds } (debounced 150 ms;
    hue/sat are null and ct is set for the white presets; window.onHueChange(detail) is also called).
@@ -8,7 +8,7 @@
 
     var DEBOUNCE_MS = 150;
 
-    // White presets: mireds + an approximate sRGB colour for the preview.
+    // White presets: mireds + an approximate sRGB color for the preview.
     var WHITES = {
         warm:    { ct: 454, label: "Warm white",    rgb: [255, 166, 87] },
         neutral: { ct: 333, label: "Neutral white", rgb: [255, 206, 166] },
@@ -129,7 +129,7 @@
                 : "Hue " + hueDeg + " degrees, saturation " + satPct + " percent");
         }
 
-        // slider version: rainbow hue slider + white-to-colour saturation slider + big colour tile
+        // slider version: rainbow hue slider + white-to-color saturation slider + big color tile
         if (el.hue) {
             var pure = rgbStr(hsvToRgb(pos.h, 1, 1));
             el.hue.value = String(hueDeg);
@@ -147,7 +147,7 @@
         el.bri.style.setProperty("--fill", pct + "%");
         el.briOut.textContent = pct + "%";
 
-        // bulb preview: colour darkened by brightness, glow rings fade with it
+        // bulb preview: color darkened by brightness, glow rings fade with it
         var shade = 0.35 + 0.65 * state.bri;
         var lit = rgb.map(function (c) { return Math.round(c * shade); });
         el.preview.style.setProperty("--bulb", rgbStr(lit));
@@ -243,7 +243,7 @@
         el.hue.addEventListener("input", function () {
             toHsMode();
             state.hue = Number(el.hue.value);
-            if (state.sat < 0.05) state.sat = 1;   // moving the rainbow from white should show a colour
+            if (state.sat < 0.05) state.sat = 1;   // moving the rainbow from white should show a color
             changed();
         });
         el.sat.addEventListener("input", function () {

@@ -23,7 +23,7 @@ namespace API.API.BLL
             _HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", encodedCredentials);
         }
 
-        public async Task<HueToken> ExchangeCodeAsync(string code) {
+        public async Task<HueToken?> ExchangeCodeAsync(string code) {
             var redirectUri = Environment.GetEnvironmentVariable("HUE_REDIRECT_URI");
 
             var form = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -35,10 +35,15 @@ namespace API.API.BLL
 
             var response = await _HttpClient.PostAsync("v2/oauth2/token", form);
 
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
             return await response.Content.ReadFromJsonAsync <HueToken>();
         }
 
-        public async Task<HueToken> RefreshTokenAsync(string token)
+        public async Task<HueToken?> RefreshTokenAsync(string token)
         {
             var form = new FormUrlEncodedContent(new Dictionary<string, string>
             {
@@ -48,12 +53,19 @@ namespace API.API.BLL
 
             var response = await _HttpClient.PostAsync("v2/oauth2/token", form);
 
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
             return await response.Content.ReadFromJsonAsync<HueToken>();
         }
 
-        public async Task<string> AppKeyAsync(string accessToken)
+        public async Task<string?> AppKeyAsync(string accessToken)
         {
             var pairRequest = new HttpRequestMessage(HttpMethod.Put, "route/api/0/config");
+
+
             pairRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
             pairRequest.Content = JsonContent.Create(new { linkbutton = true });
 
@@ -65,9 +77,14 @@ namespace API.API.BLL
 
             var response = await _HttpClient.SendAsync(codeRequest);
 
+            if (!response.IsSuccessStatusCode) 
+            {
+                return null;
+            }
+
             var results = await response.Content.ReadFromJsonAsync<List<HueLinkResult>>();
 
-            return results[0].Success.Username;
+            return results?[0].Success?.Username;
         }
     }
 }

@@ -54,3 +54,5 @@ todoList.addEventListener("click", async (event) => {
 });
 
 showMySpace();
+
+showLights("my-space-lights", "my-space-lights-card");

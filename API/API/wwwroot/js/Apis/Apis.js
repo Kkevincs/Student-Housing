@@ -404,10 +404,7 @@ async function DeleteStudent(id) {
     const response = await apiFetch(`/Student/${id}`, {
         method: "DELETE"
     })
-
-    console.log("Student deleted successfully")
-    GetAll()
-
+    return response.ok;
 }
 
 async function UpdateStudent(Student) {

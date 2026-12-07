@@ -26,17 +26,15 @@ namespace API.API.BLL.Services
             if (connection != null && connection.ExpiresAt < DateTime.Now.AddMinutes(60))
             {
                 var newToken = await _hueAuthClient.RefreshTokenAsync(connection.RefreshToken);
-                connection.AccessToken = newToken.AccessToken;
-                connection.RefreshToken = newToken.RefreshToken;
-                connection.ExpiresAt = DateTime.Now.AddSeconds(newToken.ExpiresIn);
-
-                await _hueConnectionRepository.SaveConnectionAsync(connection);
-
+                if (newToken != null)
+                {
+                    connection.AccessToken = newToken.AccessToken;
+                    connection.RefreshToken = newToken.RefreshToken;
+                    connection.ExpiresAt = DateTime.Now.AddSeconds(newToken.ExpiresIn);
+                    await _hueConnectionRepository.SaveConnectionAsync(connection);
+                }
             }
-
-
             return connection;
         }
-
     }
 }
