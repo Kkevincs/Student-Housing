@@ -67,8 +67,10 @@ namespace API.API.BLL.Services
                 await _email.Send(createable.Email, "Your Housemates account", body);
                 return true;
             }
-            catch
+            catch (Exception e)
             {
+                // shows up in the container logs (Dokploy → Logs), e.g. wrong app password
+                Console.WriteLine($"Email to {createable.Email} failed: {e.Message}");
                 return false;
             }
         }

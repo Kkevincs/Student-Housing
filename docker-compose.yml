@@ -31,6 +31,9 @@ services:
       API_BASE_URL: ${API_BASE_URL}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
+      HUE_CLIENT_ID: ${HUE_CLIENT_ID}
+      HUE_CLIENT_SECRET: ${HUE_CLIENT_SECRET}
+      HUE_REDIRECT_URI: ${HUE_REDIRECT_URI}
     expose:
       - "8080"
     depends_on:
