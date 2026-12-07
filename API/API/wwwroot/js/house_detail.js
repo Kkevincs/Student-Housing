@@ -45,10 +45,14 @@ async function showHouse() {
                 <td>${ageFrom(student.dateOfBirth)}</td>
                 <td>€ ${house.pricePerRoom}</td>
                 <td>${room.roomnumber}</td>
+                <td>
+                    <button class="btn btn--danger btn--sm" type="button"
+                        data-id="${student.id}" data-name="${student.firstName} ${student.lastName}">Delete</button>
+                </td>
             </tr>`;
     }
     if (table.innerHTML === "") {
-        table.innerHTML = `<tr><td colspan="5" class="empty">Nobody lives here yet.</td></tr>`;
+        table.innerHTML = `<tr><td colspan="6" class="empty">Nobody lives here yet.</td></tr>`;
     }
 
     // Free rooms: the form only shows when there is a room to put a student in
@@ -87,6 +91,34 @@ document.getElementById("add-student-form").addEventListener("submit", async (ev
         : `Account created, but the email to ${email} could not be sent. The password is in Created-Students.csv.`;
     done.hidden = false;
     event.target.reset();
+    await showHouse();
+});
+
+// One listener on the table body: it catches the click of any Delete button in it
+document.getElementById("house-people-table").addEventListener("click", async (event) => {
+    const button = event.target.closest("button[data-id]");
+    if (!button) {
+        return;
+    }
+
+    const name = button.dataset.name;
+    if (!confirm(`Delete ${name}? Their account is removed and their room becomes free. This cannot be undone.`)) {
+        return;
+    }
+
+    const message = document.getElementById("people-message");
+    button.disabled = true;
+    const deleted = await DeleteStudent(Number(button.dataset.id));
+
+    if (!deleted) {
+        button.disabled = false;
+        message.textContent = `Could not delete ${name}. Try again.`;
+        message.hidden = false;
+        return;
+    }
+
+    message.textContent = `${name} was deleted. Their room is free again.`;
+    message.hidden = false;
     await showHouse();
 });
 

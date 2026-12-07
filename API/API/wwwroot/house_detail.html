@@ -25,6 +25,7 @@
         </div>
 
         <h2 class="section-title">People</h2>
+        <p class="form-hint" id="people-message" role="status" hidden></p>
         <div class="table-wrap">
             <table class="table">
                 <thead>
@@ -34,6 +35,7 @@
                         <th scope="col">Age</th>
                         <th scope="col">Monthly pay</th>
                         <th scope="col">Room</th>
+                        <th scope="col"><span class="visually-hidden">Actions</span></th>
                     </tr>
                 </thead>
                 <!-- Filled by js/house_detail.js -->
@@ -86,41 +88,10 @@
                 </div>
             </form>
         </section>
-
-        <h2 class="section-title">Energy use</h2>
-        <section class="card" aria-label="Energy use">
-            <p class="energy__summary">Used in this period <strong id="energy-total">48.2 kWh</strong></p>
-            <div class="segmented" role="group" aria-label="Time range">
-                <button type="button" data-range="1D" aria-pressed="true">1D</button>
-                <button type="button" data-range="1W" aria-pressed="false">1W</button>
-                <button type="button" data-range="1M" aria-pressed="false">1M</button>
-                <button type="button" data-range="1Y" aria-pressed="false">1Y</button>
-                <button type="button" data-range="Max" aria-pressed="false">Max</button>
-            </div>
-            <!-- Placeholder chart: JS will draw the real data here -->
-            <div id="energy-chart">
-                <svg class="chart chart--wide" viewBox="0 0 1000 240" role="img" aria-label="Energy use over the selected period">
-                    <line class="grid" x1="40" y1="20" x2="990" y2="20"/>
-                    <line class="grid" x1="40" y1="110" x2="990" y2="110"/>
-                    <line class="axis" x1="40" y1="200" x2="990" y2="200"/>
-                    <line class="axis" x1="40" y1="20" x2="40" y2="200"/>
-                    <text x="32" y="24" text-anchor="end">8</text>
-                    <text x="32" y="114" text-anchor="end">4</text>
-                    <text x="32" y="204" text-anchor="end">0</text>
-                    <path class="area" d="M40 192 L90 184 L180 162 L240 152 L300 138 L350 120 L400 90 L440 54 L490 120 L540 138 L600 146 L650 154 L700 168 L740 180 L790 156 L840 126 L890 108 L940 102 L990 100 L990 200 L40 200 Z"/>
-                    <path class="line" d="M40 192 L90 184 L180 162 L240 152 L300 138 L350 120 L400 90 L440 54 L490 120 L540 138 L600 146 L650 154 L700 168 L740 180 L790 156 L840 126 L890 108 L940 102 L990 100"/>
-                    <text x="40" y="222" text-anchor="middle">00:00</text>
-                    <text x="277" y="222" text-anchor="middle">06:00</text>
-                    <text x="515" y="222" text-anchor="middle">12:00</text>
-                    <text x="752" y="222" text-anchor="middle">18:00</text>
-                    <text x="985" y="222" text-anchor="end">24:00</text>
-                </svg>
-            </div>
-        </section>
     </main>
 
     <script src="include.js?v=3"></script>
-    <script src="js/Apis/Apis.js?v=5"></script>
-    <script src="js/house_detail.js"></script>
+    <script src="js/Apis/Apis.js?v=6"></script>
+    <script src="js/house_detail.js?v=2"></script>
 </body>
 </html>

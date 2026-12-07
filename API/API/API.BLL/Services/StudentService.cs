@@ -86,8 +86,22 @@ namespace API.API.BLL.Services
             await _repo.Create(student);
         }
 
+        // Frees the student's room first (the opposite of Create), because the
+        // database does not let a student be deleted while a room still points to them.
         public async Task Delete(int id)
         {
+            Room? room = await _roomRepo.GetByStudentIdAsync(id);
+            if (room != null)
+            {
+                room.StudentId = null;
+                room.Available = true;
+                await _roomRepo.Update(room);
+
+                House house = await _houseRepo.GetById(room.HouseId);
+                house.RoomsAvailable++;
+                await _houseRepo.Update(house);
+            }
+
             await _repo.Delete(id);
         }
 
