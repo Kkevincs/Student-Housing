@@ -38,6 +38,19 @@ namespace API.API.BLL
             return await response.Content.ReadFromJsonAsync <HueToken>();
         }
 
+        public async Task<HueToken> RefreshTokenAsync(string token)
+        {
+            var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["grant_type"] = "refresh_token",
+                ["refresh_token"] = token,
+            });
+
+            var response = await _HttpClient.PostAsync("v2/oauth2/token", form);
+
+            return await response.Content.ReadFromJsonAsync<HueToken>();
+        }
+
         public async Task<string> AppKeyAsync(string accessToken)
         {
             var pairRequest = new HttpRequestMessage(HttpMethod.Put, "route/api/0/config");

@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Smart devices | Web_name</title>
+    <title>Smart devices | HouseMates</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,9 @@
                 <h1 class="page-title">Smart devices controller</h1>
                 <p class="page-subtitle">Lights, heating and energy for the whole house.</p>
             </div>
-            <div class="actions">
+            <div class="actions actions--column">
+                <span class="pill" id="hue-status" hidden></span>
+                <button class="btn btn--sm" type="button" id="connect-hue">Connect Hue</button>
                 <a class="btn btn--sm" href="light_color.html">Change light color</a>
             </div>
             <p class="banner" id="response-message" hidden></p>
@@ -42,36 +44,6 @@
                     <ul class="list" id="common-temperature">
                     </ul>
                 </section>
-
-                <!-- Rooms (grouped per room) -->
-                <!-- TODO: REMOVE PLACEHOLDER -->
-                <section class="card" aria-labelledby="rooms-title">
-                    <h2 class="card__title" id="rooms-title">Rooms</h2>
-                    <div id="rooms">
-                        <h3 class="list-group-title">Room 1</h3>
-                        <ul class="list">
-                            <li class="list__item">
-                                <label for="r1-light">Ceiling light</label>
-                                <span class="switch"><input type="checkbox" id="r1-light" role="switch"><span class="switch__track"></span></span>
-                            </li>
-                            <li class="list__item">
-                                <label for="r1-desk">Desk lamp</label>
-                                <span class="switch"><input type="checkbox" id="r1-desk" role="switch"><span class="switch__track"></span></span>
-                            </li>
-                        </ul>
-                        <h3 class="list-group-title">Room 2</h3>
-                        <ul class="list">
-                            <li class="list__item">
-                                <label for="r2-light">Ceiling light</label>
-                                <span class="switch"><input type="checkbox" id="r2-light" role="switch"><span class="switch__track"></span></span>
-                            </li>
-                            <li class="list__item">
-                                <label for="r2-desk">Desk lamp</label>
-                                <span class="switch"><input type="checkbox" id="r2-desk" role="switch"><span class="switch__track"></span></span>
-                            </li>
-                        </ul>
-                    </div>
-                </section>
             </div>
 
             <!-- Energy -->
@@ -86,6 +58,7 @@
                     <button type="button" data-range="Max" aria-pressed="false">Max</button>
                 </div>
                 <!-- Placeholder chart: JS will draw the real data here -->
+                 <!-- TODO: REMOVE -->
                 <div id="energy-chart">
                     <svg class="chart" viewBox="0 0 600 240" role="img" aria-label="Energy use over the selected period">
                         <line class="grid" x1="40" y1="20" x2="590" y2="20"/>

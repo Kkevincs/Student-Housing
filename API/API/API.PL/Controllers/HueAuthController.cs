@@ -1,8 +1,12 @@
 ﻿using API.API.BLL;
 using API.API.BLL.DTOs;
+using API.API.BLL.Services;
 using API.API.DAL.Models;
 using API.API.DAL.Repositories;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;   
 
 namespace API.API.PL.Controllers
 {
@@ -12,18 +16,27 @@ namespace API.API.PL.Controllers
     {
         private readonly HueAuthClient _hueAuthClient;
         private readonly HueConnectionRepository _hueConnectionRepository;
-        private const int TEMP_HOUSE_ID = 1;      //  TODO: the logged-in student's house
+        private readonly RoomRepository _roomRepository;
+        private readonly IDataProtector _houseProtector;
+        private readonly HueConnectionService _hueConnectionService;
 
 
-        public HueAuthController (HueAuthClient hueAuthClient, HueConnectionRepository hueConnectionRepository)
+        public HueAuthController (HueAuthClient hueAuthClient, HueConnectionRepository hueConnectionRepository, RoomRepository roomRepository, IDataProtectionProvider dataProtectionProvider, HueConnectionService hueConnectionService)
         {
             _hueAuthClient = hueAuthClient;
             _hueConnectionRepository = hueConnectionRepository;
+            _roomRepository = roomRepository;
+            _houseProtector = dataProtectionProvider.CreateProtector("HueHouse");
+            _hueConnectionService = hueConnectionService;
         }
 
         [HttpGet("connect")]
-        public IActionResult ConnectHue()
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> ConnectHue()
         {
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var houseId = await _roomRepository.GetHouseIdAsync(studentId);
+
             var hueClientId = Environment.GetEnvironmentVariable("HUE_CLIENT_ID");
             var hueRedirectUri = Environment.GetEnvironmentVariable("HUE_REDIRECT_URI");
 
@@ -41,9 +54,18 @@ namespace API.API.PL.Controllers
                 Expires = DateTimeOffset.Now.AddMinutes(10)   
             });
 
-            return Redirect(url);
+            Response.Cookies.Append("hue_house", _houseProtector.Protect(houseId.ToString()), new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTimeOffset.Now.AddMinutes(10)
+            });
+
+            return Ok(new { url = url });
         }
         [HttpGet("callback")]
+        [AllowAnonymous]
         public async Task<IActionResult> CallbackHue(string? code, string? state, string? error)
         {
             if (error != null)
@@ -51,8 +73,10 @@ namespace API.API.PL.Controllers
                 return Redirect("/smart_devices.html?hue=denied");
             }
             var savedState = Request.Cookies["hue_state"];
+            var savedHouseId = Request.Cookies["hue_house"];
 
-            if(state != savedState || state == null)
+
+            if (state != savedState || state == null || savedHouseId == null)
             {
                 return Redirect("/smart_devices.html?hue=error");
 
@@ -65,13 +89,17 @@ namespace API.API.PL.Controllers
 
 
             Response.Cookies.Delete("hue_state");
+            Response.Cookies.Delete("hue_house");
+
+            int houseId = int.Parse(_houseProtector.Unprotect(savedHouseId));
 
             var hueToken = await _hueAuthClient.ExchangeCodeAsync(code);
             var appKey = await _hueAuthClient.AppKeyAsync(hueToken.AccessToken);
 
+
             var connection = new HueConnection
             {
-                HouseId = TEMP_HOUSE_ID,
+                HouseId = houseId,
                 AccessToken = hueToken.AccessToken,
                 RefreshToken = hueToken.RefreshToken,
                 AppKey = appKey,
@@ -82,6 +110,15 @@ namespace API.API.PL.Controllers
 
             return Redirect("/smart_devices.html?hue=connected");
 
+        }
+
+        [HttpGet("status")]
+        [Authorize(Roles = "Student")]
+        public async Task<IActionResult> GetHueStatus()
+        {
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            var connection = await _hueConnectionService.GetForStudentAsync(studentId);
+            return Ok(new { connected = connection != null });
         }
     }
 }

@@ -1,7 +1,11 @@
 ﻿using API.API.BLL.DTOs;
+using API.API.DAL.Models;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Net.Http.Headers;
+using Superpower;
 using System.Globalization;
+using System.Net.Http.Headers;
+using System.Security.Principal;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Net.WebRequestMethods;
 
@@ -14,41 +18,77 @@ namespace API.API.BLL
         public Client(HttpClient httpClient)
         {
             _HttpClient = httpClient;
-
-            var bridgeIp= Environment.GetEnvironmentVariable("HUE_BRIDGE_IP");
-            var appKey= Environment.GetEnvironmentVariable("HUE_APP_KEY");
-            _HttpClient.BaseAddress = new Uri($"https://{bridgeIp}/clip/v2/resource/");
-                
-            _HttpClient.DefaultRequestHeaders.Add(
-            "hue-application-key", appKey);
+            _HttpClient.BaseAddress = new Uri("https://api.meethue.com/route/clip/v2/resource/");
         }
 
-        public async Task<string> GetLightsAsync()
+        private HttpRequestMessage CreateRequest(HttpMethod method, string address, HueConnection connection) 
         {
-
-            return await _HttpClient.GetStringAsync("light");
+            var request = new HttpRequestMessage(method, address);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", connection.AccessToken);
+            request.Headers.Add("hue-application-key", connection.AppKey);
+            return request;
         }
 
-        public async Task<bool> SwitchLightAsync(string id, bool wantedState)
+        public async Task<string> GetLightsAsync(HueConnection connection)
         {
-            var lightUrl = $"light/{id}";
-            var switchState = new {on = new { on = wantedState } };
-            var response = await _HttpClient.PutAsJsonAsync(lightUrl, switchState);
+            var request = CreateRequest(HttpMethod.Get, "light", connection);
+            var response = await _HttpClient.SendAsync(request);
+            return await response.Content.ReadAsStringAsync();
+        }
 
+        public async Task<bool> SwitchLightAsync(HueConnection connection, string id, bool wantedState)
+        {
+            var request = CreateRequest(HttpMethod.Put, $"light/{id}", connection);
+            request.Content = JsonContent.Create(new { on = new { on = wantedState } });
+            var response = await _HttpClient.SendAsync(request);
             return response.IsSuccessStatusCode;
 
         }
 
-        public async Task<List<HueTemperatureItem>> GetTemperaturesAsync()
+        public async Task<List<HueTemperatureItem>> GetTemperaturesAsync(HueConnection connection)
         {
-            var answer = await _HttpClient.GetFromJsonAsync<HueTemperatureAnswer>("temperature");
+            var request = CreateRequest(HttpMethod.Get, "temperature", connection);
+            var response = await _HttpClient.SendAsync(request);
+            var answer = await response.Content.ReadFromJsonAsync<HueTemperatureAnswer>();
             return answer.Data; 
         }
 
-        public async Task<List<HueDeviceItem>> GetDevicesAsync()
+        public async Task<List<HueDeviceItem>> GetDevicesAsync(HueConnection connection)
         {
-            var answer = await _HttpClient.GetFromJsonAsync<HueDeviceAnswer>("device");
+            var request = CreateRequest(HttpMethod.Get, "device", connection);
+            var response = await _HttpClient.SendAsync(request);
+            var answer = await response.Content.ReadFromJsonAsync<HueDeviceAnswer>();
             return answer.Data;
+        }
+
+        public async Task<bool> SetLightColorAsync(HueConnection connection, string id, SetLightColorDto color)
+        {
+            var brightness = color.Brightness / 254.0 * 100;
+            var request = CreateRequest(HttpMethod.Put, $"light/{id}", connection);
+
+            if (color.ColorTemperature != null)
+            {
+                request.Content = JsonContent.Create(new
+                {
+                    on = new { on = color.On },
+                    dimming = new { brightness = brightness },
+                    color_temperature = new { mirek = color.ColorTemperature }
+                });
+            }
+            else
+            {
+                request.Content = JsonContent.Create(new
+                {
+                    on = new { on = color.On },
+                    dimming = new { brightness = brightness },
+                    color = new { xy = new { x = color.ColorX, y = color.ColorY } }
+                });
+            }
+
+            var response = await _HttpClient.SendAsync(request);
+
+            return response.IsSuccessStatusCode;
+
         }
 
     }

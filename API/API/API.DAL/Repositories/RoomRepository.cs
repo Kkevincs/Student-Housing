@@ -1,6 +1,7 @@
 ﻿using API;
 
 using API.API.BLL.Interfaces;
+using API.API.DAL.Models;
 using API.Repository;
 using API.Repository.Interfaces;
 using API.Repository.Models;
@@ -45,6 +46,12 @@ namespace API.API.DAL.Repositories
 
             _housingDbContext.Rooms.Update(room);
             await _housingDbContext.SaveChangesAsync();
+        }
+
+        public async Task<int> GetHouseIdAsync(int studentId)
+        {
+            var roomMatching =  await _housingDbContext.Rooms.FirstOrDefaultAsync(s => s.StudentId == studentId);
+            return roomMatching.HouseId;
         }
     }
 }

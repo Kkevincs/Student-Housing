@@ -127,8 +127,9 @@ async function UpdateChore(Chore) {
 //Smart devices
 async function GetAllLights() {
     const response = await apiFetch("/Light");
+    if(!response.ok)
+        return []; 
     const result = await response.json();
-    //console.log(result);
     return result.data;
 }
 
@@ -141,10 +142,33 @@ async function SwitchLight(id, status) {
     return response.ok;
 }
 
+async function SetLightColor(id, color) {
+    const response = await apiFetch(`/Light/${id}/color`, {
+        method: "PUT",
+        body: JSON.stringify(color)
+    });
+
+    return response.ok;
+}
+
 async function GetAllTemperatures() {
     const response = await apiFetch("/Temperature");
+    if(!response.ok)
+        return []; 
     const result = await response.json();
     return result;
+}
+
+async function GetHueAddress() {
+    const response = await apiFetch("/HueAuth/connect");
+    const result = await response.json();
+    return result.url;
+}
+
+async function GetHueStatus() {
+    const response = await apiFetch("/HueAuth/status");
+    const result = await response.json();
+    return result.connected;
 }
 
 //House

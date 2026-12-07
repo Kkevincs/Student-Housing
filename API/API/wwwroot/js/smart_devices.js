@@ -12,7 +12,7 @@ async function showLights() {
     
             list.innerHTML += `
                 <li class="list__item">
-                    <label for="${light.id}">${light.metadata.name}</label>
+                    <a href="light_color.html?id=${light.id}" class="row-link">${light.metadata.name}</a>
                     <span class="switch"><input type="checkbox" id="${light.id}" role="switch" ${light.on.on ? "checked" : ""} data-id="${light.id}"><span class="switch__track"></span></span>
                 </li>`;
         }
@@ -77,3 +77,31 @@ else if(hue === "error"){
     message.textContent = `Error in connection.`;
     message.hidden = false;
 }
+
+const connectButton = document.getElementById("connect-hue");
+
+connectButton.addEventListener("click", async () => {
+
+    const hueAddress = await GetHueAddress();
+
+    location.href = hueAddress;
+});
+
+async function showHueConnectionStatus() {
+    const status = await GetHueAddress();
+
+    const pill = document.getElementById("hue-status");
+
+    if(status){
+        pill.textContent = `Hue connected`;
+        pill.className = "pill pill--done"; 
+        pill.hidden = false;
+    }
+    else{
+        pill.textContent = `Hue not connected`;
+        pill.className = "pill pill--declined"; 
+        pill.hidden = false;
+    }
+}
+
+showHueConnectionStatus();

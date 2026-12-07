@@ -1,4 +1,5 @@
 ﻿using API.API.BLL.DTOs;
+using API.API.DAL.Models;
 using API.API.BLL.Interfaces;
 
 namespace API.API.BLL.Services
@@ -12,11 +13,11 @@ namespace API.API.BLL.Services
             _client = client;
         }
 
-        public async Task<List<GetTemperatureDto>> GetTemperaturesAsync()
+        public async Task<List<GetTemperatureDto>> GetTemperaturesAsync(HueConnection connection)
         {
             var result = new List<GetTemperatureDto>();
-            var temperatures = await _client.GetTemperaturesAsync();
-            var devices = await _client.GetDevicesAsync();
+            var temperatures = await _client.GetTemperaturesAsync(connection);
+            var devices = await _client.GetDevicesAsync(connection);
 
             foreach (var temperature in temperatures)
             {
