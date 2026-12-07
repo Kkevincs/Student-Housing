@@ -31,10 +31,8 @@ namespace API.API.BLL.Services
                     connection.AccessToken = newToken.AccessToken;
                     connection.RefreshToken = newToken.RefreshToken;
                     connection.ExpiresAt = DateTime.Now.AddSeconds(newToken.ExpiresIn);
+                    await _hueConnectionRepository.SaveConnectionAsync(connection);
                 }
-
-                await _hueConnectionRepository.SaveConnectionAsync(connection);
-
             }
             return connection;
         }

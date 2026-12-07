@@ -23,7 +23,7 @@ namespace API.API.BLL
             _HttpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", encodedCredentials);
         }
 
-        public async Task<HueToken> ExchangeCodeAsync(string code) {
+        public async Task<HueToken?> ExchangeCodeAsync(string code) {
             var redirectUri = Environment.GetEnvironmentVariable("HUE_REDIRECT_URI");
 
             var form = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -43,7 +43,7 @@ namespace API.API.BLL
             return await response.Content.ReadFromJsonAsync <HueToken>();
         }
 
-        public async Task<HueToken> RefreshTokenAsync(string token)
+        public async Task<HueToken?> RefreshTokenAsync(string token)
         {
             var form = new FormUrlEncodedContent(new Dictionary<string, string>
             {
@@ -61,7 +61,7 @@ namespace API.API.BLL
             return await response.Content.ReadFromJsonAsync<HueToken>();
         }
 
-        public async Task<string> AppKeyAsync(string accessToken)
+        public async Task<string?> AppKeyAsync(string accessToken)
         {
             var pairRequest = new HttpRequestMessage(HttpMethod.Put, "route/api/0/config");
 

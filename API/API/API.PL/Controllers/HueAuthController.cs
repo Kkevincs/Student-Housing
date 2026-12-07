@@ -99,7 +99,10 @@ namespace API.API.PL.Controllers
                 return Redirect("/smart_devices.html?hue=error");
             }
             var appKey = await _hueAuthClient.AppKeyAsync(hueToken.AccessToken);
-
+            if (appKey == null)
+            {
+                return Redirect("/smart_devices.html?hue=error");
+            }
 
             var connection = new HueConnection
             {
