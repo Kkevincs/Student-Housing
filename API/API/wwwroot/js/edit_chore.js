@@ -16,7 +16,7 @@ async function loadChore() {
     const day = wholeDate.toLocaleDateString();
 
     document.getElementById("chore-name").value = chore.name;
-    document.getElementById("chore-frequency").value = chore.howOften;
+    document.getElementById("chore-frequency").value = `${chore.timesPerWeek}-${chore.everyWeeks}`;
     document.getElementById("chore-description").value = chore.description;
     document.getElementById("chore-points").value = chore.point;
     document.getElementById("chore-created-by").value = firstName;
@@ -32,7 +32,8 @@ form.addEventListener("submit", async (event) => {
     //console.log("submit works");
     const name = document.getElementById("chore-name").value;
     const description = document.getElementById("chore-description").value;
-    const howOften = Number(document.getElementById("chore-frequency").value);
+    // the option value is "times a week-every N weeks", e.g. "2-1" = twice a week
+    const frequency = document.getElementById("chore-frequency").value.split("-");
     const point = Number(document.getElementById("chore-points").value);
 
 
@@ -40,7 +41,8 @@ form.addEventListener("submit", async (event) => {
         id: Number(id),
         name: name,
         description: description,
-        howOften: howOften,
+        timesPerWeek: Number(frequency[0]),
+        everyWeeks: Number(frequency[1]),
         point: point,
     }
     // console.log(chore);

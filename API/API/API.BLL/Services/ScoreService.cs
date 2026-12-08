@@ -18,6 +18,13 @@ namespace API.API.BLL.Services
             _mapper = mapper;
         }
 
+        // The student's points (0 when they have none yet)
+        public async Task<int> GetPoints(int studentId)
+        {
+            Score? score = await _repo.GetByStudentId(studentId);
+            return score == null ? 0 : score.Amount;
+        }
+
         public async Task Create(CreateScoreDto score)
         {
             Score createable = _mapper.Map<Score>(score);

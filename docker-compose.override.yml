@@ -10,3 +10,6 @@ services:
   phpmyadmin:
     ports:
       - "${PMA_PORT:-8082}:80"
+  timefold:
+    ports:
+      - "127.0.0.1:${TIMEFOLD_PORT:-8090}:8080"   # Swagger at http://localhost:8090/q/swagger-ui

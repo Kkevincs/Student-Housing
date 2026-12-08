@@ -34,11 +34,24 @@ services:
       HUE_CLIENT_ID: ${HUE_CLIENT_ID}
       HUE_CLIENT_SECRET: ${HUE_CLIENT_SECRET}
       HUE_REDIRECT_URI: ${HUE_REDIRECT_URI}
+      TIMEFOLD_URL: http://timefold:8080/
     expose:
       - "8080"
     depends_on:
       db:
         condition: service_healthy
+      timefold:
+        condition: service_started
+
+  # Timefold employee-scheduling (our fork): shares the chores out among the housemates.
+  # Built straight from the fork on GitHub; only the API can reach it (no domain, no host port).
+  timefold:
+    build:
+      context: https://github.com/Optimum-Intelligence/timefold-quickstarts.git#stable:use-cases/employee-scheduling
+    image: housemates-timefold
+    restart: unless-stopped
+    expose:
+      - "8080"
 
   # Web UI for the database (like phpMyAdmin locally)
   phpmyadmin:

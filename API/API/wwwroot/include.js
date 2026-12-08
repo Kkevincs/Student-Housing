@@ -54,3 +54,11 @@ else if (localStorage.getItem("mustChangePassword") && !location.pathname.endsWi
 }
 
 include("header", headerFile).then(highlightCurrentLink);
+
+// Students: show their real points (earned with approved chores) in the header wallet
+if (role === "Student" && window.HmTheme) {
+  fetch("/Score/me", { headers: { "Authorization": `Bearer ${localStorage.getItem("token")}` } })
+    .then(result => result.ok ? result.json() : null)
+    .then(data => { if (data) HmTheme.setPoints(data.amount); })
+    .catch(() => {});
+}

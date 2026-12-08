@@ -161,14 +161,23 @@ namespace API.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("CheckedById")
+                        .HasColumnType("int");
+
                     b.Property<int>("ChoreId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<bool>("Done")
                         .HasColumnType("tinyint(1)");
 
                     b.Property<int>("StudentId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("WaitingForCheck")
+                        .HasColumnType("tinyint(1)");
 
                     b.HasKey("Id");
 
@@ -177,6 +186,32 @@ namespace API.Migrations
                     b.HasIndex("StudentId");
 
                     b.ToTable("Assignments");
+                });
+
+            modelBuilder.Entity("API.Repository.Models.Availability", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("Availabilities");
                 });
 
             modelBuilder.Entity("API.Repository.Models.Chore", b =>
@@ -194,7 +229,10 @@ namespace API.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<int>("HowOften")
+                    b.Property<int>("EveryWeeks")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("HouseId")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
@@ -207,7 +245,12 @@ namespace API.Migrations
                     b.Property<int?>("StudentId")
                         .HasColumnType("int");
 
+                    b.Property<int>("TimesPerWeek")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("HouseId");
 
                     b.HasIndex("StudentId");
 
@@ -417,12 +460,29 @@ namespace API.Migrations
                     b.Navigation("StudentNav");
                 });
 
+            modelBuilder.Entity("API.Repository.Models.Availability", b =>
+                {
+                    b.HasOne("API.Repository.Models.Student", "StudentNav")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("StudentNav");
+                });
+
             modelBuilder.Entity("API.Repository.Models.Chore", b =>
                 {
+                    b.HasOne("API.Repository.Models.House", "HouseNav")
+                        .WithMany()
+                        .HasForeignKey("HouseId");
+
                     b.HasOne("API.Repository.Models.Student", "StudentNav")
                         .WithMany("CreatedChores")
                         .HasForeignKey("StudentId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("HouseNav");
 
                     b.Navigation("StudentNav");
                 });

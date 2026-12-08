@@ -33,6 +33,11 @@ namespace API.API.DAL.Repositories
             return _housingDbContext.Chores.ToListAsync();
         }
 
+        public async Task<List<Chore>> GetByHouseId(int houseId)
+        {
+            return await _housingDbContext.Chores.Where(c => c.HouseId == houseId).ToListAsync();
+        }
+
         public async Task<Chore> GetById(int id)
         {
             return await _housingDbContext.Chores.FindAsync(id);

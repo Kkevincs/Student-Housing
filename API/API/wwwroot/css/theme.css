@@ -950,6 +950,28 @@ html.dark .pill--declined { background: var(--danger); border-color: var(--dange
 .calendar__event--3 { background: var(--nav); color: #fff; }
 .calendar__event--4 { background: var(--lilac); color: var(--on-y); }
 html.dark .calendar__event--3 { background: var(--ink); color: var(--on-y); }
+.calendar__event { display: inline-block; }
+.calendar__event--done { opacity: .45; text-decoration: line-through; }
+.calendar__event--waiting { outline: 2px dashed currentColor; outline-offset: 1px; }
+.calendar__date { font: 700 11px var(--lg-body); opacity: .6; margin-bottom: 3px; }
+.calendar__cell--off { opacity: .35; }
+
+/* availability.html: one button per day, colour by choice */
+.avail-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.avail-day {
+    min-height: 64px;
+    padding: 6px;
+    border: 2px solid var(--bd);
+    background: var(--paper);
+    color: var(--ink);
+    font: 700 12px var(--lg-body);
+    text-align: left;
+    cursor: pointer;
+}
+.avail-day small { display: block; font-weight: 600; opacity: .75; margin-top: 4px; }
+.avail-day--Desired { background: var(--purple); color: #fff; }
+.avail-day--Undesired { background: var(--lilac); color: var(--on-y); }
+.avail-day--Unavailable { background: var(--ink); color: var(--paper); }
 
 .legend {
     font-size: 13px;

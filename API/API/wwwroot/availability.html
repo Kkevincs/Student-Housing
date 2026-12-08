@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Availability | HouseMates</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme.css?v=4">
+    <script src="js/theme.js?v=3"></script>
+</head>
+<body data-section="chores">
+    <div id="header"></div>
+
+    <main class="page">
+        <div class="page-head">
+            <div>
+                <p class="breadcrumb"><a href="chores.html">Chores</a> / My availability</p>
+                <h1 class="page-title">My availability</h1>
+                <p class="page-subtitle">Click a day to change it. The chores of the next 30 days are planned around it.</p>
+            </div>
+        </div>
+
+        <section class="card" aria-label="Availability">
+            <div class="legend">
+                <span>Available (white)</span>
+                <span><i class="c2"></i>Prefer</span>
+                <span><i class="c4"></i>Prefer not</span>
+                <span><i class="c3"></i>Unavailable</span>
+            </div>
+
+            <!-- Filled by js/availability.js: 30 days from today -->
+            <div class="avail-grid" id="avail-grid"></div>
+
+            <p class="form-error" id="avail-error" role="alert" hidden>Saving failed, try again.</p>
+            <p class="form-hint" id="avail-done" role="status" hidden></p>
+
+            <div class="actions actions--end">
+                <a class="btn" href="chores.html">Back</a>
+                <button class="btn btn--primary" type="button" id="avail-save">Save</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="include.js?v=4"></script>
+    <script src="js/Apis/Apis.js?v=7"></script>
+    <script src="js/availability.js"></script>
+</body>
+</html>

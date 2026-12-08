@@ -37,6 +37,43 @@ namespace API.API.DAL.Repositories
             return await _housingDbContext.Assignments.ToListAsync();
         }
 
+        // All assignments of the chores of one house, with the chore and the student filled in
+        public async Task<List<Assignment>> GetByHouseId(int houseId)
+        {
+            return await _housingDbContext.Assignments
+                .Include(a => a.ChoreNav)
+                .Include(a => a.StudentNav)
+                .Where(a => a.ChoreNav.HouseId == houseId)
+                .ToListAsync();
+        }
+
+        // Same, but only the days from "from" up to (not including) "to"
+        public async Task<List<Assignment>> GetByHouseId(int houseId, DateTime from, DateTime to)
+        {
+            return await _housingDbContext.Assignments
+                .Include(a => a.ChoreNav)
+                .Include(a => a.StudentNav)
+                .Where(a => a.ChoreNav.HouseId == houseId && a.Date >= from && a.Date < to)
+                .ToListAsync();
+        }
+
+        // Saves a new schedule in one go: adds the new assignments, removes the old ones.
+        // Changes to assignments loaded with GetByHouseId are saved as well.
+        public async Task SaveSchedule(List<Assignment> added, List<Assignment> removed)
+        {
+            _housingDbContext.Assignments.AddRange(added);
+            _housingDbContext.Assignments.RemoveRange(removed);
+            await _housingDbContext.SaveChangesAsync();
+        }
+
+        // One assignment with its chore (for the house and the points)
+        public async Task<Assignment?> GetWithChore(int id)
+        {
+            return await _housingDbContext.Assignments
+                .Include(a => a.ChoreNav)
+                .FirstOrDefaultAsync(a => a.Id == id);
+        }
+
         public async Task<Assignment> GetById(int id)
         {
             return await _housingDbContext.Assignments

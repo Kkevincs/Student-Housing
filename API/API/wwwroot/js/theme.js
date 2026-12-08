@@ -7,8 +7,9 @@
 var HmTheme = (function () {
     var root = document.documentElement;
     var ORDER = ["purple", "blue", "green", "red", "teal", "magenta", "orange", "navy"];
-    // TODO (API): replace POINTS with the logged-in user's points from the API.
-    var POINTS = 1240; // demo value until the points come from the API
+    // Points earned with approved chores. include.js loads them from the API (/Score/me)
+    // and calls setPoints; until then the last known value is shown.
+    var POINTS = parseInt(get("hm-points", "0"), 10) || 0;
 
     function get(key, fallback) {
         try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
@@ -27,7 +28,12 @@ var HmTheme = (function () {
     }
     function current() { return root.dataset.pal || "purple"; }
     function spent() { return parseInt(get("hm-spent", "0"), 10) || 0; }
-    function wallet() { return POINTS - spent(); }
+    function wallet() { return Math.max(0, POINTS - spent()); }
+    function setPoints(points) {
+        POINTS = points;
+        set("hm-points", String(points));
+        sync();
+    }
     function wear(kit) {
         if (kit === "purple") delete root.dataset.pal; else root.dataset.pal = kit;
         set("hm-pal", kit);
@@ -150,5 +156,5 @@ var HmTheme = (function () {
         if (header) new MutationObserver(sync).observe(header, { childList: true });
     });
 
-    return { owned: owned, current: current, wear: wear, wallet: wallet, sync: sync };
+    return { owned: owned, current: current, wear: wear, wallet: wallet, sync: sync, setPoints: setPoints };
 })();

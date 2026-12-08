@@ -98,12 +98,76 @@ async function GetByIdChore(id) {
     return data;
 }
 
+// Returns { scheduled: true/false } or null when saving failed
 async function CreateChore(Chore) {
     const response = await apiFetch("/Chore", {
         method: "POST",
         body: JSON.stringify(Chore)
     })
-    return response.ok;
+    if (!response.ok) {
+        return null;
+    }
+    return await response.json();
+}
+
+// Chore check: I did my chore -> a housemate approves (points) or rejects it.
+// Each returns null when it worked, otherwise the reason it didn't.
+async function MarkAssignmentDone(id) {
+    const response = await apiFetch(`/Assignment/${id}/done`, { method: "PUT" });
+    return response.ok ? null : await response.text();
+}
+
+async function ApproveAssignment(id) {
+    const response = await apiFetch(`/Assignment/${id}/approve`, { method: "PUT" });
+    return response.ok ? null : await response.text();
+}
+
+async function RejectAssignment(id) {
+    const response = await apiFetch(`/Assignment/${id}/reject`, { method: "PUT" });
+    return response.ok ? null : await response.text();
+}
+
+// My points, earned with approved chores
+async function GetMyPoints() {
+    const response = await apiFetch("/Score/me");
+    const data = await response.json();
+    return data.amount;
+}
+
+// Chore schedule: the planned chores of my house for the next 30 days
+async function GetSchedule() {
+    const response = await apiFetch("/Schedule");
+    if (!response.ok) {
+        return [];
+    }
+    return await response.json();
+}
+
+// Plans the chores again. Returns { scheduled: true/false } or null
+async function Replan() {
+    const response = await apiFetch("/Schedule", { method: "POST" });
+    if (!response.ok) {
+        return null;
+    }
+    return await response.json();
+}
+
+// Availability: [{ date, type }] with type "Unavailable", "Undesired" or "Desired"
+async function GetMyAvailability() {
+    const response = await apiFetch("/Availability/me");
+    return await response.json();
+}
+
+// Returns { scheduled: true/false } or null when saving failed
+async function SaveMyAvailability(days) {
+    const response = await apiFetch("/Availability/me", {
+        method: "PUT",
+        body: JSON.stringify(days)
+    })
+    if (!response.ok) {
+        return null;
+    }
+    return await response.json();
 }
 
 async function DeleteChore(id) {

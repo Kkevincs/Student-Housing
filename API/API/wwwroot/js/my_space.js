@@ -1,3 +1,12 @@
+// "2026-12-08T00:00:00" -> "2026-12-08" (the API sends dates without a time zone)
+function dayKeyOf(date) {
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${date.getFullYear()}-${month}-${day}`;
+}
+
+let myTodo = [];
+
 async function showMySpace() {
     const me = await GetMe();
     const assignments = await GetAllAssignment();
@@ -5,7 +14,14 @@ async function showMySpace() {
 
     document.getElementById("welcome-name").textContent = `, ${me.firstName}`;
 
-    const myTodo = assignments.filter(a => a.studentId === me.id && !a.done);
+    // my open chores of today and the coming 6 days, the soonest first
+    const today = dayKeyOf(new Date());
+    const week = new Date();
+    week.setDate(week.getDate() + 7);
+    const weekKey = dayKeyOf(week);
+    myTodo = assignments
+        .filter(a => a.studentId === me.id && !a.done && a.date.substring(0, 10) >= today && a.date.substring(0, 10) < weekKey)
+        .sort((a, b) => a.date.localeCompare(b.date));
 
     const list = document.getElementById("todo-list");
     list.innerHTML = "";
@@ -16,16 +32,25 @@ async function showMySpace() {
 
     for (const assignment of myTodo) {
         const chore = chores.find(c => c.id === assignment.choreId);
+        const day = new Date(assignment.date.substring(0, 10) + "T00:00:00")
+            .toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" });
 
         list.innerHTML += `
             <li class="list__item">
                 <div class="list__main">
                     <div class="list__title">${chore.name} <span class="pts">+${chore.point}</span></div>
-                    <div class="list__meta">${chore.description}</div>
+                    <div class="list__meta">${day}</div>
                 </div>
-                <button class="btn btn--sm" type="button" data-id="${assignment.id}">Done</button>
+                ${assignment.waitingForCheck
+                    ? `<span class="list__meta">Waiting for check</span>`
+                    : `<button class="btn btn--sm" type="button" data-id="${assignment.id}">Done</button>`}
             </li>`;
     }
+
+    // points earned with chores my housemates approved
+    const points = await GetMyPoints();
+    document.getElementById("points-value").textContent = `${points} pts`;
+    HmTheme.setPoints(points);
 }
 
 const todoList = document.getElementById("todo-list");
@@ -35,22 +60,13 @@ todoList.addEventListener("click", async (event) => {
         return;
     }
 
-    const assignments = await GetAllAssignment();
-    const assignment = assignments.find(a => a.id === Number(button.dataset.id));
-
-    const saved = await UpdateAssignment({
-        id: assignment.id,
-        choreId: assignment.choreId,
-        studentId: assignment.studentId,
-        done: true,
-    });
-
-    if (saved) {
-        showMySpace();
+    // Done: a housemate has to check it before it counts (and before the points come in)
+    button.disabled = true;
+    const error = await MarkAssignmentDone(Number(button.dataset.id));
+    if (error) {
+        alert(error);
     }
-    else {
-        alert("Saving failed, try again.");
-    }
+    showMySpace();
 });
 
 showMySpace();

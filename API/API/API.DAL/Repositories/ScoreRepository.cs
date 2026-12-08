@@ -33,6 +33,12 @@ namespace API.API.DAL.Repositories
             return await _housingDbContext.Scores.ToListAsync();
         }
 
+        // The student's score, or null when they have none yet
+        public async Task<Score?> GetByStudentId(int studentId)
+        {
+            return await _housingDbContext.Scores.FirstOrDefaultAsync(s => s.StudentId == studentId);
+        }
+
         public async Task<Score> GetById(int id)
         {
             return await _housingDbContext.Scores.FindAsync(id);

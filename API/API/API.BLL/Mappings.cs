@@ -59,6 +59,8 @@ namespace API.API.BLL
             CreateMap<RegisterOwnerDto, Owner>();
             CreateMap<Owner, GetOwnerDto>();
 
+            CreateMap<Availability, AvailabilityDto>();
+
 
         }
 

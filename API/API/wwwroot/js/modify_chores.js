@@ -15,7 +15,7 @@ async function showChores() {
             <tr data-id="${chore.id}">
                 <td><a class="row-link" href="edit_chore.html?id=${chore.id}">${chore.name}</a></td>
                 <td>${chore.description}</td>
-                <td>Every ${chore.howOften} days</td>
+                <td>${chore.everyWeeks > 1 ? `Every ${chore.everyWeeks} weeks` : chore.timesPerWeek >= 7 ? "Every day" : chore.timesPerWeek === 1 ? "Every week" : `${chore.timesPerWeek} times a week`}</td>
                 <td>${firstName}</td>
             </tr>`;
     }

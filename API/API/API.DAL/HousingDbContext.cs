@@ -22,6 +22,7 @@ namespace API.Repository
         public DbSet<Bill> Bills { get; set; }
         public DbSet<Owner> Owners { get; set; }
         public DbSet<HueConnection> HueConnections { get; set; }
+        public DbSet<Availability> Availabilities { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

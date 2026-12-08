@@ -28,6 +28,10 @@ namespace API
             builder.Services.AddScoped<AssignmentRepository>();
             builder.Services.AddScoped<ChoreService>();
             builder.Services.AddScoped<ChoreRepository>();
+            builder.Services.AddScoped<ChoreScheduleService>();
+            builder.Services.AddScoped<AvailabilityService>();
+            builder.Services.AddScoped<AvailabilityRepository>();
+            builder.Services.AddHttpClient<TimefoldClient>();
 
             builder.Services.AddScoped<HouseService>();
             builder.Services.AddScoped<HouseRepository>();

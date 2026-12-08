@@ -15,10 +15,13 @@ namespace API.API.BLL.Services
         private readonly HouseRepository _houseRepo;
         private readonly EmailService _email;
         private readonly IConfiguration _config;
+        private readonly ChoreScheduleService _schedule;
 
         public StudentService(StudentRepository repo, IMapper mapper, AuthenticationService auth,
-            RoomRepository roomRepo, HouseRepository houseRepo, EmailService email, IConfiguration config)
+            RoomRepository roomRepo, HouseRepository houseRepo, EmailService email, IConfiguration config,
+            ChoreScheduleService schedule)
         {
+            _schedule = schedule;
             _repo = repo;
             _mapper = mapper;
             _auth = auth;
@@ -47,6 +50,9 @@ namespace API.API.BLL.Services
             House house = await _houseRepo.GetById(room.HouseId);
             house.RoomsAvailable--;
             await _houseRepo.Update(house);
+
+            // the new housemate shares the not yet planned chores from now on
+            await _schedule.TrySchedule(house.Id);
 
             if (!File.Exists("Created-Students.csv"))
             {
@@ -105,6 +111,9 @@ namespace API.API.BLL.Services
             }
 
             await _repo.Delete(id);
+
+            // their planned chores were deleted with them: give those days to the others
+            await _schedule.TrySchedule(room?.HouseId);
         }
 
         public async Task<List<Student>> GetAll()

@@ -1,7 +1,9 @@
-﻿using API.API.BLL.DTOs;
+using API.API.BLL.DTOs;
 using API.API.BLL.Services;
 using API.Repository.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace API.API.PL.Controllers
 {
@@ -15,6 +17,15 @@ namespace API.API.PL.Controllers
         {
             _service = service;
         }
+
+        // My points, earned with approved chores
+        [Authorize(Roles = "Student")]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMine()
+        {
+            int studentId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            return Ok(new { amount = await _service.GetPoints(studentId) });
+        }
         [HttpGet("{id}")]
         public async Task<IActionResult> GetById(int id)
         {
@@ -27,6 +38,7 @@ namespace API.API.PL.Controllers
             return Ok(await _service.GetAll());
         }
 
+        [Authorize(Roles = "Owner")]
         [HttpPost]
         public async Task<IActionResult> Create([FromBody] CreateScoreDto score)
         {
@@ -34,6 +46,7 @@ namespace API.API.PL.Controllers
             return Ok();
         }
 
+        [Authorize(Roles = "Owner")]
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(GetScoreDto score)
         {
@@ -41,6 +54,7 @@ namespace API.API.PL.Controllers
             return Ok();
         }
 
+        [Authorize(Roles = "Owner")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> Delete(int id)
         {
