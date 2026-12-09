@@ -123,6 +123,16 @@ namespace API
             });
             var app = builder.Build();
             app.UseForwardedHeaders();
+            // the bare url goes straight to the login page
+            app.Use(async (context, next) =>
+            {
+                if (context.Request.Path == "/" || context.Request.Path == "/index.html")
+                {
+                    context.Response.Redirect("/login.html");
+                    return;
+                }
+                await next();
+            });
             app.UseDefaultFiles();
             // no-cache: Cloudflare and browsers must check for a newer version of the
             // html/js/css on every load, so a deploy shows up right away

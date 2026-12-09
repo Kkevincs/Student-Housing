@@ -42,6 +42,21 @@ namespace API.API.BLL.Services
             return null;
         }
 
+        // Demo login: email and password come from DEMO_STUDENT_* / DEMO_OWNER_* env variables
+        public LoginDto? GetDemoLogin(string role)
+        {
+            string prefix = role.ToLower() == "owner" ? "DEMO_OWNER" : role.ToLower() == "student" ? "DEMO_STUDENT" : null;
+            if (prefix == null)
+                return null;
+
+            string email = _config[prefix + "_EMAIL"];
+            string password = _config[prefix + "_PASSWORD"];
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+                return null;
+
+            return new LoginDto { Email = email, Password = password };
+        }
+
         public string GeneratePassword()
         {
             return RandomNumberGenerator.GetString(

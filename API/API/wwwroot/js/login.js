@@ -6,7 +6,25 @@ form.addEventListener("submit", async (event) => {
     const password = document.getElementById("password").value;
 
     const result = await Login(email, password);
+    goToStart(result);
+});
 
+// demo buttons, only shown when the demo login is set in the .env
+GetDemoLogins().then(demo => {
+    document.getElementById("demo-student").hidden = !demo.student;
+    document.getElementById("demo-owner").hidden = !demo.owner;
+    document.getElementById("demo-logins").hidden = !demo.student && !demo.owner;
+});
+
+document.getElementById("demo-student").addEventListener("click", async () => {
+    goToStart(await DemoLogin("student"));
+});
+
+document.getElementById("demo-owner").addEventListener("click", async () => {
+    goToStart(await DemoLogin("owner"));
+});
+
+function goToStart(result) {
     if (!result) {
         document.getElementById("login-error").hidden = false;
         return;
@@ -27,4 +45,4 @@ form.addEventListener("submit", async (event) => {
         localStorage.removeItem("mustChangePassword");
         location.href = "my_space.html";
     }
-});
+}

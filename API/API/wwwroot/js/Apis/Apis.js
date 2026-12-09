@@ -28,6 +28,24 @@ async function Login(email, password) {
     return await response.json();
 }
 
+// which demo logins are set in the .env
+async function GetDemoLogins() {
+    const response = await fetch("/Authentication/demo");
+    if (!response.ok) {
+        return { student: false, owner: false };
+    }
+    return await response.json();
+}
+
+// role is "student" or "owner"
+async function DemoLogin(role) {
+    const response = await fetch("/Authentication/demo/" + role, { method: "POST" });
+    if (!response.ok) {
+        return null;
+    }
+    return await response.json();
+}
+
 async function RegisterOwner(name, email, password) {
     const response = await fetch("/Owner/register", {
         method: "POST",

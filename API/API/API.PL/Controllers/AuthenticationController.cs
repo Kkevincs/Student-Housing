@@ -26,5 +26,24 @@ namespace API.API.PL.Controllers
 
             return Ok(new { token = result.Value.Token, role = result.Value.Role, mustChangePassword = result.Value.MustChangePassword });
         }
+
+        // which demo buttons the login page should show
+        [AllowAnonymous]
+        [HttpGet("demo")]
+        public IActionResult GetDemo()
+        {
+            return Ok(new { student = _service.GetDemoLogin("student") != null, owner = _service.GetDemoLogin("owner") != null });
+        }
+
+        [AllowAnonymous]
+        [HttpPost("demo/{role}")]
+        public async Task<IActionResult> DemoLogin(string role)
+        {
+            var login = _service.GetDemoLogin(role);
+            if (login == null)
+                return NotFound();
+
+            return await Login(login);
+        }
     }
 }
