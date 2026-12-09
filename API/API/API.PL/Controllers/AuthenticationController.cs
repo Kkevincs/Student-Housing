@@ -30,20 +30,21 @@ namespace API.API.PL.Controllers
         // which demo buttons the login page should show
         [AllowAnonymous]
         [HttpGet("demo")]
-        public IActionResult GetDemo()
+        public async Task<IActionResult> GetDemo()
         {
-            return Ok(new { student = _service.GetDemoLogin("student") != null, owner = _service.GetDemoLogin("owner") != null });
+            return Ok(await _service.GetDemoAccounts());
         }
 
+        // who is owner, student1 or student2
         [AllowAnonymous]
-        [HttpPost("demo/{role}")]
-        public async Task<IActionResult> DemoLogin(string role)
+        [HttpPost("demo/{who}")]
+        public async Task<IActionResult> DemoLogin(string who)
         {
-            var login = _service.GetDemoLogin(role);
-            if (login == null)
+            var result = await _service.DemoLogin(who);
+            if (result == null)
                 return NotFound();
 
-            return await Login(login);
+            return Ok(new { token = result.Value.Token, role = result.Value.Role, mustChangePassword = result.Value.MustChangePassword });
         }
     }
 }

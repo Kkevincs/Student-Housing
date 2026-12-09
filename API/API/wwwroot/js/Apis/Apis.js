@@ -28,18 +28,18 @@ async function Login(email, password) {
     return await response.json();
 }
 
-// which demo logins are set in the .env
+// which demo accounts exist: { owner, student1, student2 }
 async function GetDemoLogins() {
     const response = await fetch("/Authentication/demo");
     if (!response.ok) {
-        return { student: false, owner: false };
+        return {};
     }
     return await response.json();
 }
 
-// role is "student" or "owner"
-async function DemoLogin(role) {
-    const response = await fetch("/Authentication/demo/" + role, { method: "POST" });
+// who is "owner", "student1" or "student2"
+async function DemoLogin(who) {
+    const response = await fetch("/Authentication/demo/" + who, { method: "POST" });
     if (!response.ok) {
         return null;
     }

@@ -34,10 +34,6 @@ services:
       HUE_CLIENT_ID: ${HUE_CLIENT_ID}
       HUE_CLIENT_SECRET: ${HUE_CLIENT_SECRET}
       HUE_REDIRECT_URI: ${HUE_REDIRECT_URI}
-      DEMO_STUDENT_EMAIL: ${DEMO_STUDENT_EMAIL:-}
-      DEMO_STUDENT_PASSWORD: ${DEMO_STUDENT_PASSWORD:-}
-      DEMO_OWNER_EMAIL: ${DEMO_OWNER_EMAIL:-}
-      DEMO_OWNER_PASSWORD: ${DEMO_OWNER_PASSWORD:-}
       TIMEFOLD_URL: http://timefold:8080/
     expose:
       - "8080"
@@ -57,6 +53,22 @@ services:
     expose:
       - "8080"
 
+  # Makes the demo owner, house and two students for the demo buttons on the login page.
+  # Runs once on every deploy and then exits; if the accounts exist it changes nothing.
+  # The passwords are in this service's logs and in the demo-accounts volume.
+  demo-seed:
+    image: python:3.12-alpine
+    restart: "no"
+    command: ["python", "/scripts/seed_demo.py", "http://api:8080"]
+    environment:
+      DEMO_ACCOUNTS_FILE: /data/demo-accounts.txt
+    volumes:
+      - ./scripts:/scripts:ro
+      - demo-accounts:/data
+    depends_on:
+      api:
+        condition: service_started
+
   # Web UI for the database (like phpMyAdmin locally)
   phpmyadmin:
     image: phpmyadmin:5.2
@@ -73,3 +85,4 @@ services:
 
 volumes:
   db-data:
+  demo-accounts:

@@ -57,3 +57,6 @@ TestResult.xml
 nunit-*.xml
 # Visual Studio cache (any folder)
 .vs/
+
+# demo account passwords made by scripts/seed_demo.py
+scripts/demo-accounts.txt

@@ -42,19 +42,44 @@ namespace API.API.BLL.Services
             return null;
         }
 
-        // Demo login: email and password come from DEMO_STUDENT_* / DEMO_OWNER_* env variables
-        public LoginDto? GetDemoLogin(string role)
+        // Demo accounts made by scripts/seed_demo.py; the login page buttons log in as them
+        public static readonly Dictionary<string, string> DemoEmails = new()
         {
-            string prefix = role.ToLower() == "owner" ? "DEMO_OWNER" : role.ToLower() == "student" ? "DEMO_STUDENT" : null;
-            if (prefix == null)
+            { "owner", "demo.owner@example.com" },
+            { "student1", "demo.student1@example.com" },
+            { "student2", "demo.student2@example.com" }
+        };
+
+        // which demo accounts exist, so the login page only shows those buttons
+        public async Task<Dictionary<string, bool>> GetDemoAccounts()
+        {
+            var result = new Dictionary<string, bool>();
+            foreach (var demo in DemoEmails)
+            {
+                result[demo.Key] = demo.Key == "owner"
+                    ? await _ownerRepo.GetByEmail(demo.Value) != null
+                    : await _studentRepo.GetByEmail(demo.Value) != null;
+            }
+            return result;
+        }
+
+        public async Task<(string Token, string Role, bool MustChangePassword)?> DemoLogin(string who)
+        {
+            if (!DemoEmails.TryGetValue(who, out string email))
                 return null;
 
-            string email = _config[prefix + "_EMAIL"];
-            string password = _config[prefix + "_PASSWORD"];
-            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-                return null;
+            if (who == "owner")
+            {
+                Owner owner = await _ownerRepo.GetByEmail(email);
+                if (owner == null)
+                    return null;
+                return (GenerateToken(owner.Id, "Owner"), "Owner", false);
+            }
 
-            return new LoginDto { Email = email, Password = password };
+            Student student = await _studentRepo.GetByEmail(email);
+            if (student == null)
+                return null;
+            return (GenerateToken(student.Id, "Student"), "Student", student.MustChangePassword);
         }
 
         public string GeneratePassword()

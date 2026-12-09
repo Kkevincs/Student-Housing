@@ -9,19 +9,17 @@ form.addEventListener("submit", async (event) => {
     goToStart(result);
 });
 
-// demo buttons, only shown when the demo login is set in the .env
+// demo buttons, only shown for the demo accounts made by scripts/seed_demo.py
 GetDemoLogins().then(demo => {
-    document.getElementById("demo-student").hidden = !demo.student;
-    document.getElementById("demo-owner").hidden = !demo.owner;
-    document.getElementById("demo-logins").hidden = !demo.student && !demo.owner;
-});
-
-document.getElementById("demo-student").addEventListener("click", async () => {
-    goToStart(await DemoLogin("student"));
-});
-
-document.getElementById("demo-owner").addEventListener("click", async () => {
-    goToStart(await DemoLogin("owner"));
+    let any = false;
+    document.querySelectorAll("[data-demo]").forEach(button => {
+        button.hidden = !demo[button.dataset.demo];
+        any = any || demo[button.dataset.demo];
+        button.addEventListener("click", async () => {
+            goToStart(await DemoLogin(button.dataset.demo));
+        });
+    });
+    document.getElementById("demo-logins").hidden = !any;
 });
 
 function goToStart(result) {
